@@ -58,11 +58,22 @@ class ImageLoader: NSObject {
         }
         
         guard let url = urlComponents.url else {
-            onCompletion(.failure(NSError(domain: "", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to create URL."])))
+            onCompletion(
+                .failure(
+                    NSError(
+                        domain: "",
+                        code: -1,
+                        userInfo: [NSLocalizedDescriptionKey: "Failed to create URL."]
+                    )
+                )
+            )
             return
         }
         
-        URLSession.shared.dataTask(with: url) { [weak self] data, response, error in
+        URLSession.shared.dataTask(with: url) {
+            [weak self] data,
+            response,
+            error in
             guard let self = self else { return }
             
             defer {
@@ -75,7 +86,15 @@ class ImageLoader: NSObject {
             }
             
             guard let data = data else {
-                onCompletion(.failure(NSError(domain: "", code: -1, userInfo: [NSLocalizedDescriptionKey: "No data received."])))
+                onCompletion(
+                    .failure(
+                        NSError(
+                            domain: "",
+                            code: -1,
+                            userInfo: [NSLocalizedDescriptionKey: "No data received."]
+                        )
+                    )
+                )
                 return
             }
             
@@ -151,9 +170,4 @@ class ImageLoader: NSObject {
             self.onFinish?(.success(()))
         }
     }
-}
-
-enum OperationStatus {
-    case success
-    case failure(Error)
 }
