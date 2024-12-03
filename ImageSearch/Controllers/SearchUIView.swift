@@ -16,9 +16,10 @@ protocol SearchUIViewDelegate: AnyObject {
 class SearchUIView: UIView {
     weak var delegate: SearchUIViewDelegate?
     
+    let searchTextField = UITextField()
+    
     private let goToMainPageButton = UIButton()
     private let headerView = UIView()
-    private let searchTextField = UITextField()
     private let searchView = UIView()
     private let filterButton = UIButton()
     

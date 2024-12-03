@@ -12,9 +12,6 @@ class SearchViewController: UIViewController {
     
     var searchQuery: String?
     var searchType: String?
-    var pixabayResponse: PixabayObject?
-    
-    private var relatedTags: [String]?
     
     private let searchView = SearchUIView()
     private let photoCounterLabel = UILabel()
@@ -22,12 +19,21 @@ class SearchViewController: UIViewController {
     private var collectionView: UICollectionView!
     
     private let pixabayConnector = PixabayConnector()
+    private let imageLoader = ImageLoader()
+    
+    private var currentPage = 1
+    private let perPage = 20
+    private var isFetching = false
+    
+    private var hits: [PixabayHit] = []
+    private var relatedTags: [String]?
+    private var allImagesCount: Int?
     
     override func viewDidLoad() {
         super.viewDidLoad()
         
         Task {
-            await getPixabayResponse(for: searchQuery?.lowercased() ?? "")
+            await updateImageResults(for: searchQuery?.lowercased() ?? "")
         }
         
         setupLayout()
@@ -88,23 +94,45 @@ class SearchViewController: UIViewController {
             searchView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             searchView.heightAnchor.constraint(equalToConstant: 133)
         ])
-
+        
+        searchView.searchTextField.text = searchQuery
     }
     
-    private func getPixabayResponse(for query: String) async {
+    private func updateImageResults(for query: String, reset: Bool = false) async {
+        if isFetching { return }
+        isFetching = true
+        
+        if reset {
+            currentPage = 1
+            hits.removeAll()
+            collectionView.reloadData()
+        }
+        
         do {
-            pixabayResponse = try await pixabayConnector.getPixabayImages(for: query)
+            let newResults = try await pixabayConnector.getPixabayImages(
+                for: query,
+                imageType: searchType ?? "photo",
+                page: currentPage,
+                perPage: perPage
+            )
+            
+            allImagesCount = newResults.total
+            
+            currentPage += 1
+            
             DispatchQueue.main.async {
+                self.hits.append(contentsOf: newResults.hits)
                 self.relatedTags = Array(self.getAllRelatedTags())
-                self.view.subviews.compactMap { $0 as? UICollectionView }.forEach { $0.reloadData() }
+                self.collectionView.reloadData()
             }
         } catch {
             print(error.localizedDescription)
         }
+        
+        isFetching = false
     }
     
     private func getAllRelatedTags() -> Set<String> {
-        guard let hits = pixabayResponse?.hits else { return [] }
         let allTags = hits.flatMap { $0.tags.components(separatedBy: ", ") }
         return Set(allTags)
     }
@@ -113,14 +141,12 @@ class SearchViewController: UIViewController {
 
 extension SearchViewController: UICollectionViewDataSource, UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        return pixabayResponse?.hits.count ?? 0
+        return hits.count
     }
     
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         
-        guard let pixabayImage = pixabayResponse?.hits[indexPath.item].largeImageURL else {
-            return UICollectionViewCell()
-        }
+        let pixabayImage = hits[indexPath.row].largeImageURL
         
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "ImageCell", for: indexPath) as! ImageCell
         
@@ -143,7 +169,7 @@ extension SearchViewController: UICollectionViewDataSource, UICollectionViewDele
     
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         
-        let selectedImage = pixabayResponse?.hits[indexPath.row]
+        let selectedImage = hits[indexPath.row]
         
         let imageVC = ImageViewController()
         imageVC.selectedImage = selectedImage
@@ -160,8 +186,20 @@ extension SearchViewController: UICollectionViewDataSource, UICollectionViewDele
         let header = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: CustomHeaderView.reuseIdentifier, for: indexPath) as! CustomHeaderView
         header.delegate = self
         header.configureButtons(tags: Array(relatedTags ?? [""]))
-        header.configureCount(count: pixabayResponse?.total ?? 0)
+        header.configureCount(count: allImagesCount ?? 0)
         return header
+    }
+    
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        let offsetY = scrollView.contentOffset.y
+        let contentHeight = scrollView.contentSize.height
+        let height = scrollView.frame.size.height
+        
+        if offsetY > contentHeight - height * 2 {
+            Task {
+                await updateImageResults(for: searchQuery?.lowercased() ?? "")
+            }
+        }
     }
     
 }
@@ -171,7 +209,7 @@ extension SearchViewController: SearchUIViewDelegate {
         let mainVC = MainViewController()
         mainVC.modalPresentationStyle = .fullScreen
         
-        present(mainVC, animated: true, completion: nil)
+        dismiss(animated: true)
     }
     
     func filterButtonTapped() {
@@ -180,7 +218,7 @@ extension SearchViewController: SearchUIViewDelegate {
     
     func searchQueryDidChange(_ query: String) {
         Task {
-            await getPixabayResponse(for: query.lowercased())
+            await updateImageResults(for: query.lowercased(), reset: true)
         }
     }
 }
@@ -189,7 +227,7 @@ extension SearchViewController: CustomHeaderViewDelegate {
     
     func didSelectTag(_ tag: String) {
         Task {
-            await getPixabayResponse(for: tag)
+            await updateImageResults(for: tag, reset: true)
         }
     }
 }

@@ -19,11 +19,16 @@ class ImageViewController: UIViewController {
     private let downloadButton = UIButton()
     private let zoomButton = UIButton()
     private let scrollView = UIScrollView()
-
-    private var pixabayResponse: PixabayObject?
-    
+    private var relatedCollectionView: UICollectionView!
+        
     private let pixabayConnector = PixabayConnector()
     private let imageLoader = ImageLoader()
+    
+    private var currentPage = 1
+    private let perPage = 20
+    private var isFetching = false
+    private var relatedHits: [PixabayHit] = []
+    
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -49,22 +54,22 @@ class ImageViewController: UIViewController {
     }
     
     @objc func downloadButtonTapped() {
-        DispatchQueue.main.async {
-            if let url = URL(string: self.selectedImage?.largeImageURL ?? "") {
-                self.imageLoader.saveImageToGallery(
-                    from: url,
-                    onStart: {
-                        self.downloadButton.configuration?.showsActivityIndicator = true
-                    },
-                    onFinish: {
-                        self.downloadButton.configuration?.showsActivityIndicator = false
-                        
-                        let downloadNotification = UIAlertController(title: "Success!", message: "Photo was saved to the Galerey", preferredStyle: .alert)
-                        downloadNotification.addAction(UIAlertAction(title: "Ok", style: .default, handler: nil))
-                        self.present(downloadNotification, animated: true, completion: nil)
-                    }
-                )
-            }
+        if let url = URL(string: self.selectedImage?.largeImageURL ?? "") {
+            self.imageLoader.saveImageToGallery(
+                from: url,
+                onStart: { [weak self] in
+                    guard let self = self else { return }
+                    self.downloadButton.configuration?.showsActivityIndicator = true
+                },
+                onFinish: { [weak self] _ in
+                    guard let self = self else { return }
+                    self.downloadButton.configuration?.showsActivityIndicator = false
+                    
+                    let downloadNotification = UIAlertController(title: "Success!", message: "Photo was saved to the Galerey", preferredStyle: .alert)
+                    downloadNotification.addAction(UIAlertAction(title: "Ok", style: .default, handler: nil))
+                    self.present(downloadNotification, animated: true, completion: nil)
+                }
+            )
         }
     }
     
@@ -286,43 +291,66 @@ class ImageViewController: UIViewController {
     
     private func setupRelatedCollectionView() {
         let layout = UICollectionViewFlowLayout()
-        let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
+        relatedCollectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
         
         let width = (view.bounds.width - 10) / 2
         let height: CGFloat = 112
         layout.itemSize = CGSize(width: width, height: height)
         
-        collectionView.translatesAutoresizingMaskIntoConstraints = false
-        collectionView.backgroundColor = UIColor(ciColor: CIColor(red: 246/255, green: 246/255, blue: 246/255, alpha: 1))
-        collectionView.dataSource = self
-        collectionView.delegate = self
-        collectionView.register(RelatedImageCell.self, forCellWithReuseIdentifier: "RelatedImageCell")
+        relatedCollectionView.translatesAutoresizingMaskIntoConstraints = false
+        relatedCollectionView.backgroundColor = UIColor(ciColor: CIColor(red: 246/255, green: 246/255, blue: 246/255, alpha: 1))
+        relatedCollectionView.dataSource = self
+        relatedCollectionView.delegate = self
+        relatedCollectionView.register(RelatedImageCell.self, forCellWithReuseIdentifier: "RelatedImageCell")
         
-        view.addSubview(collectionView)
+        view.addSubview(relatedCollectionView)
         
         NSLayoutConstraint.activate([
-            collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            collectionView.topAnchor.constraint(equalTo: imageDescriptionView.bottomAnchor),
-            collectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+            relatedCollectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            relatedCollectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            relatedCollectionView.topAnchor.constraint(equalTo: imageDescriptionView.bottomAnchor),
+            relatedCollectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
     }
     
-    private func getPixabayResponse(for query: String) async {
+    private func fetchRelatedImages(reset: Bool = false) async {
+        if isFetching { return }
+        isFetching = true
+        
+        if reset {
+            currentPage = 1
+            relatedHits.removeAll()
+            relatedCollectionView.reloadData()
+        }
+        guard let query = selectedImage?.tags else {
+            isFetching = false
+            return
+        }
+        
         do {
-            pixabayResponse = try await pixabayConnector.getPixabayImages(for: query)
+            let newResults = try await pixabayConnector.getPixabayImages(
+                for: query,
+                page: currentPage,
+                perPage: perPage
+            )
+            
+            currentPage += 1
+            
             DispatchQueue.main.async {
-                self.view.subviews.compactMap { $0 as? UICollectionView }.forEach { $0.reloadData() }
+                self.relatedHits.append(contentsOf: newResults.hits)
+                self.relatedCollectionView.reloadData()
             }
         } catch {
             print(error.localizedDescription)
         }
+        
+        isFetching = false
     }
     
     
     private func setupRelatedImages() {
         Task {
-            await getPixabayResponse(for: self.selectedImage?.tags ?? "")
+            await fetchRelatedImages()
         }
     }
     
@@ -351,15 +379,15 @@ extension ImageViewController: SearchUIViewDelegate {
 
 extension ImageViewController: UICollectionViewDataSource, UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        return pixabayResponse?.hits.count ?? 0
+        return relatedHits.count
     }
     
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "RelatedImageCell", for: indexPath) as! RelatedImageCell
         
+        let imageUrlString = relatedHits[indexPath.row].largeImageURL
         cell.imageView.image = nil
-        let imageUrlString = pixabayResponse?.hits[indexPath.row].largeImageURL ?? ""
         
         if let url = URL(string: imageUrlString) {
             cell.imageView.kf.setImage(with: url, placeholder: UIImage(named: "placeholder"), options: [
@@ -372,14 +400,28 @@ extension ImageViewController: UICollectionViewDataSource, UICollectionViewDeleg
     }
     
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        selectedImage = pixabayResponse?.hits[indexPath.row]
+        selectedImage = relatedHits[indexPath.row]
         setupImageView()
         setupZoomButton()
-        setupRelatedImages()
+        Task {
+            await fetchRelatedImages(reset: true)
+        }
     }
     
     func viewForZooming(in scrollView: UIScrollView) -> UIView? {
         return imageView
+    }
+    
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        let offsetY = scrollView.contentOffset.y
+        let contentHeight = scrollView.contentSize.height
+        let height = scrollView.frame.size.height
+        
+        if offsetY > contentHeight - height * 2 {
+            Task {
+                await fetchRelatedImages()
+            }
+        }
     }
     
 }

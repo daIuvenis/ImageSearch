@@ -9,10 +9,15 @@ import Foundation
 
 class PixabayConnector {
     
-    func getPixabayImages(for searchParameter: String = "") async throws  -> PixabayObject {
+    func getPixabayImages(
+        for searchParameter: String = "",
+        imageType: String = "photo",
+        page: Int = 1,
+        perPage: Int = 20
+    ) async throws  -> PixabayObject {
         let apiKey = "42469198-585e33644964939d617fa5c88"
         
-        guard let url = URL(string: "https://pixabay.com/api/?key=\(apiKey)&image_type=photo&orientation=vertical&per_page=20&q=\(searchParameter)&orientation=horizontal") else {
+        guard let url = URL(string: "https://pixabay.com/api/?key=\(apiKey)&image_type=\(imageType)&page=\(page)&per_page=\(perPage)&q=\(searchParameter)&orientation=horizontal") else {
             throw PixabayErrors.invalidURL
         }
         

@@ -241,6 +241,7 @@ extension MainViewController: UITextFieldDelegate {
     
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {
         textField.resignFirstResponder()
+        searchButtonTapped()
         return true
     }
 }
