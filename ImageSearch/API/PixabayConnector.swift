@@ -11,7 +11,7 @@ class PixabayConnector {
     
     func getPixabayImages(
         for searchParameter: String = "",
-        imageType: String = "photo",
+        imageType: String = "all",
         page: Int = 1,
         perPage: Int = 20
     ) async throws  -> PixabayObject {

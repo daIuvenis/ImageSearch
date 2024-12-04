@@ -18,9 +18,9 @@ enum PixabayRequestQueryKeys: String {
 
 class ImageLoader: NSObject {
     
-    private var currentPage = 1
-    private let perPage = 20
-    private var isFetching = false
+    var currentPage = 1
+    let perPage = 20
+    var isFetching = false
     
     private var onFinish: ((Result<Void, Error>) -> Void)?
     
@@ -35,77 +35,6 @@ class ImageLoader: NSObject {
                 completion(nil)
             }
         }
-    }
-    
-    func fetchImages(
-            query: String,
-            imageType: String,
-            onCompletion: @escaping (Result<[PixabayHit], Error>) -> Void
-    ) {
-        guard !isFetching else { return }
-        isFetching = true
-        let queryParams: [PixabayRequestQueryKeys: String] = [
-            .query: query,
-            .imageType: imageType,
-            .page: String(currentPage),
-            .perPage: String(perPage)
-        ]
-        
-        let baseURL = "https://pixabay.com/api/"
-        var urlComponents = URLComponents(string: baseURL)!
-        urlComponents.queryItems = queryParams.map { key, value in
-            URLQueryItem(name: key.rawValue, value: value)
-        }
-        
-        guard let url = urlComponents.url else {
-            onCompletion(
-                .failure(
-                    NSError(
-                        domain: "",
-                        code: -1,
-                        userInfo: [NSLocalizedDescriptionKey: "Failed to create URL."]
-                    )
-                )
-            )
-            return
-        }
-        
-        URLSession.shared.dataTask(with: url) {
-            [weak self] data,
-            response,
-            error in
-            guard let self = self else { return }
-            
-            defer {
-                self.isFetching = false
-            }
-            
-            if let error = error {
-                onCompletion(.failure(error))
-                return
-            }
-            
-            guard let data = data else {
-                onCompletion(
-                    .failure(
-                        NSError(
-                            domain: "",
-                            code: -1,
-                            userInfo: [NSLocalizedDescriptionKey: "No data received."]
-                        )
-                    )
-                )
-                return
-            }
-            
-            do {
-                let pixabayResponse = try JSONDecoder().decode(PixabayObject.self, from: data)
-                self.currentPage += 1
-                onCompletion(.success(pixabayResponse.hits))
-            } catch {
-                onCompletion(.failure(error))
-            }
-        }.resume()
     }
     
     func saveImageToGallery(

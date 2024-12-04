@@ -13,6 +13,8 @@ final class MainViewController: UIViewController {
     private let searchTextField = UITextField()
     private let searchDropdownButton = UIButton()
     
+    private var selectedImageType: ImageType = .all
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         
@@ -32,10 +34,14 @@ final class MainViewController: UIViewController {
         searchVC.searchQuery = searchTextField.text
         
         if let attributedTitle = searchDropdownButton.configuration?.attributedTitle {
-            let title = attributedTitle.characters
-            searchVC.searchType = String(title)
+            let titleString = String(attributedTitle.characters)
+            if let imageType = ImageType(rawValue: titleString.lowercased()) {
+                searchVC.searchType = imageType
+            } else {
+                searchVC.searchType = .all
+            }
         } else {
-            searchVC.searchType = ""
+            searchVC.searchType = .all
         }
         
         present(searchVC, animated: true, completion: nil)
@@ -82,20 +88,13 @@ final class MainViewController: UIViewController {
         
         searchDropdownButton.translatesAutoresizingMaskIntoConstraints = false
         
-        let dropdownMenu = UIMenu(title: "", children: [
-            UIAction(title: "All", handler: { _ in
-                self.updateButtonTitle(with: "All")
-            }),
-            UIAction(title: "Photo", handler: { _ in
-                self.updateButtonTitle(with: "Photo")
-            }),
-            UIAction(title: "Illustration", handler: { _ in
-                self.updateButtonTitle(with: "Illustration")
-            }),
-            UIAction(title: "Vector", handler: { _ in
-                self.updateButtonTitle(with: "Vector")
+        let dropdownMenu = UIMenu(
+            children: ImageType.allCases.map { imageType in
+                UIAction(title: imageType.title, handler: { _ in
+                    self.updateButtonTitle(with: imageType.title)
+                    self.selectedImageType = imageType
+                })
             })
-        ])
         
         searchDropdownButton.menu = dropdownMenu
         searchDropdownButton.showsMenuAsPrimaryAction = true
@@ -243,6 +242,30 @@ extension MainViewController: UITextFieldDelegate {
         textField.resignFirstResponder()
         searchButtonTapped()
         return true
+    }
+}
+
+enum ImageType: String, CaseIterable {
+    case all = "all"
+    case photo = "photo"
+    case illustration = "illustration"
+    case vector = "vector"
+    
+    var apiValue: String {
+        return self.rawValue
+    }
+    
+    var title: String {
+        switch self {
+        case .all:
+            return NSLocalizedString("All", comment: "All types of images")
+        case .photo:
+            return NSLocalizedString("Photo", comment: "Photo images")
+        case .illustration:
+            return NSLocalizedString("Illustration", comment: "Illustration images")
+        case .vector:
+            return NSLocalizedString("Vector", comment: "Vector images")
+        }
     }
 }
 

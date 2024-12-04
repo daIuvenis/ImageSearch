@@ -24,9 +24,6 @@ class ImageViewController: UIViewController {
     private let pixabayConnector = PixabayConnector()
     private let imageLoader = ImageLoader()
     
-    private var currentPage = 1
-    private let perPage = 20
-    private var isFetching = false
     private var relatedHits: [PixabayHit] = []
     
     
@@ -313,28 +310,31 @@ class ImageViewController: UIViewController {
         ])
     }
     
-    private func fetchRelatedImages(reset: Bool = false) async {
-        if isFetching { return }
-        isFetching = true
+    private func fetchRelatedImagesIfNeeded(reset: Bool = false) async {
+        if imageLoader.isFetching { return }
+        imageLoader.isFetching = true
+        
+        defer {
+            imageLoader.isFetching = false
+        }
         
         if reset {
-            currentPage = 1
+            imageLoader.currentPage = 1
             relatedHits.removeAll()
             relatedCollectionView.reloadData()
         }
         guard let query = selectedImage?.tags else {
-            isFetching = false
             return
         }
         
         do {
             let newResults = try await pixabayConnector.getPixabayImages(
                 for: query,
-                page: currentPage,
-                perPage: perPage
+                page: imageLoader.currentPage,
+                perPage: imageLoader.perPage
             )
             
-            currentPage += 1
+            imageLoader.currentPage += 1
             
             DispatchQueue.main.async {
                 self.relatedHits.append(contentsOf: newResults.hits)
@@ -343,14 +343,11 @@ class ImageViewController: UIViewController {
         } catch {
             print(error.localizedDescription)
         }
-        
-        isFetching = false
     }
-    
     
     private func setupRelatedImages() {
         Task {
-            await fetchRelatedImages()
+            await fetchRelatedImagesIfNeeded()
         }
     }
     
@@ -404,7 +401,7 @@ extension ImageViewController: UICollectionViewDataSource, UICollectionViewDeleg
         setupImageView()
         setupZoomButton()
         Task {
-            await fetchRelatedImages(reset: true)
+            await fetchRelatedImagesIfNeeded(reset: true)
         }
     }
     
@@ -419,7 +416,7 @@ extension ImageViewController: UICollectionViewDataSource, UICollectionViewDeleg
         
         if offsetY > contentHeight - height * 2 {
             Task {
-                await fetchRelatedImages()
+                await fetchRelatedImagesIfNeeded()
             }
         }
     }

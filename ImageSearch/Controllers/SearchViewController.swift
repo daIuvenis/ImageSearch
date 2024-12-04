@@ -11,7 +11,7 @@ import Kingfisher
 class SearchViewController: UIViewController {
     
     var searchQuery: String?
-    var searchType: String?
+    var searchType: ImageType?
     
     private let searchView = SearchUIView()
     private let photoCounterLabel = UILabel()
@@ -21,10 +21,6 @@ class SearchViewController: UIViewController {
     private let pixabayConnector = PixabayConnector()
     private let imageLoader = ImageLoader()
     
-    private var currentPage = 1
-    private let perPage = 20
-    private var isFetching = false
-    
     private var hits: [PixabayHit] = []
     private var relatedTags: [String]?
     private var allImagesCount: Int?
@@ -33,7 +29,7 @@ class SearchViewController: UIViewController {
         super.viewDidLoad()
         
         Task {
-            await updateImageResults(for: searchQuery?.lowercased() ?? "")
+            await updateImageResultsIfNeeded(for: searchQuery?.lowercased() ?? "")
         }
         
         setupLayout()
@@ -98,12 +94,12 @@ class SearchViewController: UIViewController {
         searchView.searchTextField.text = searchQuery
     }
     
-    private func updateImageResults(for query: String, reset: Bool = false) async {
-        if isFetching { return }
-        isFetching = true
+    private func updateImageResultsIfNeeded(for query: String, reset: Bool = false) async {
+        if imageLoader.isFetching { return }
+        imageLoader.isFetching = true
         
         if reset {
-            currentPage = 1
+            imageLoader.currentPage = 1
             hits.removeAll()
             collectionView.reloadData()
         }
@@ -111,14 +107,14 @@ class SearchViewController: UIViewController {
         do {
             let newResults = try await pixabayConnector.getPixabayImages(
                 for: query,
-                imageType: searchType ?? "photo",
-                page: currentPage,
-                perPage: perPage
+                imageType: searchType?.apiValue ?? ImageType.all.apiValue,
+                page: imageLoader.currentPage,
+                perPage: imageLoader.perPage
             )
             
             allImagesCount = newResults.total
             
-            currentPage += 1
+            imageLoader.currentPage += 1
             
             DispatchQueue.main.async {
                 self.hits.append(contentsOf: newResults.hits)
@@ -129,7 +125,7 @@ class SearchViewController: UIViewController {
             print(error.localizedDescription)
         }
         
-        isFetching = false
+        imageLoader.isFetching = false
     }
     
     private func getAllRelatedTags() -> Set<String> {
@@ -197,7 +193,7 @@ extension SearchViewController: UICollectionViewDataSource, UICollectionViewDele
         
         if offsetY > contentHeight - height * 2 {
             Task {
-                await updateImageResults(for: searchQuery?.lowercased() ?? "")
+                await updateImageResultsIfNeeded(for: searchQuery?.lowercased() ?? "")
             }
         }
     }
@@ -206,9 +202,6 @@ extension SearchViewController: UICollectionViewDataSource, UICollectionViewDele
 
 extension SearchViewController: SearchUIViewDelegate {
     func goToMainPageButtonTapped() {
-        let mainVC = MainViewController()
-        mainVC.modalPresentationStyle = .fullScreen
-        
         dismiss(animated: true)
     }
     
@@ -218,7 +211,7 @@ extension SearchViewController: SearchUIViewDelegate {
     
     func searchQueryDidChange(_ query: String) {
         Task {
-            await updateImageResults(for: query.lowercased(), reset: true)
+            await updateImageResultsIfNeeded(for: query.lowercased(), reset: true)
         }
     }
 }
@@ -227,7 +220,7 @@ extension SearchViewController: CustomHeaderViewDelegate {
     
     func didSelectTag(_ tag: String) {
         Task {
-            await updateImageResults(for: tag, reset: true)
+            await updateImageResultsIfNeeded(for: tag, reset: true)
         }
     }
 }
