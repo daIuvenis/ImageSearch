@@ -225,6 +225,7 @@ extension SearchViewController: CustomHeaderViewDelegate {
     }
 }
 
+@available(iOS 17, *)
 #Preview {
     SearchViewController()
 }

@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		9E957BBA2D01C9DD00F86B26 /* CropViewController in Frameworks */ = {isa = PBXBuildFile; productRef = 9E957BB92D01C9DD00F86B26 /* CropViewController */; };
+		9E957BBC2D01C9DD00F86B26 /* TOCropViewController in Frameworks */ = {isa = PBXBuildFile; productRef = 9E957BBB2D01C9DD00F86B26 /* TOCropViewController */; };
 		9EAD7C232CFA4CFA00658EB5 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 9EAD7C222CFA4CFA00658EB5 /* Kingfisher */; };
 /* End PBXBuildFile section */
 
@@ -70,6 +72,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				9EAD7C232CFA4CFA00658EB5 /* Kingfisher in Frameworks */,
+				9E957BBC2D01C9DD00F86B26 /* TOCropViewController in Frameworks */,
+				9E957BBA2D01C9DD00F86B26 /* CropViewController in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -131,6 +135,8 @@
 			name = ImageSearch;
 			packageProductDependencies = (
 				9EAD7C222CFA4CFA00658EB5 /* Kingfisher */,
+				9E957BB92D01C9DD00F86B26 /* CropViewController */,
+				9E957BBB2D01C9DD00F86B26 /* TOCropViewController */,
 			);
 			productName = ImageSearch;
 			productReference = 9EBC3B7B2CF33A1000F36A7E /* ImageSearch.app */;
@@ -216,6 +222,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				9EAD7C212CFA4C0B00658EB5 /* XCRemoteSwiftPackageReference "Kingfisher" */,
+				9E957BB82D01C9DD00F86B26 /* XCRemoteSwiftPackageReference "TOCropViewController" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 9EBC3B7C2CF33A1000F36A7E /* Products */;
@@ -304,7 +311,7 @@
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -335,7 +342,7 @@
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -582,6 +589,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		9E957BB82D01C9DD00F86B26 /* XCRemoteSwiftPackageReference "TOCropViewController" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/TimOliver/TOCropViewController/";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.7.4;
+			};
+		};
 		9EAD7C212CFA4C0B00658EB5 /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/onevcat/Kingfisher";
@@ -593,6 +608,16 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		9E957BB92D01C9DD00F86B26 /* CropViewController */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9E957BB82D01C9DD00F86B26 /* XCRemoteSwiftPackageReference "TOCropViewController" */;
+			productName = CropViewController;
+		};
+		9E957BBB2D01C9DD00F86B26 /* TOCropViewController */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9E957BB82D01C9DD00F86B26 /* XCRemoteSwiftPackageReference "TOCropViewController" */;
+			productName = TOCropViewController;
+		};
 		9EAD7C222CFA4CFA00658EB5 /* Kingfisher */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 9EAD7C212CFA4C0B00658EB5 /* XCRemoteSwiftPackageReference "Kingfisher" */;

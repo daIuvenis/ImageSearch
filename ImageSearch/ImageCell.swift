@@ -63,6 +63,7 @@ class ImageCell: UICollectionViewCell {
     }
 }
 
+@available(iOS 17, *)
 #Preview {
     ImageCell()
 }

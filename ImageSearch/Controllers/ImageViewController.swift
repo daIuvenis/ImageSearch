@@ -52,7 +52,7 @@ class ImageViewController: UIViewController {
     
     @objc func downloadButtonTapped() {
         if let url = URL(string: self.selectedImage?.largeImageURL ?? "") {
-            self.imageLoader.saveImageToGallery(
+            self.imageLoader.saveImageToGalleryFromURL(
                 from: url,
                 onStart: { [weak self] in
                     guard let self = self else { return }
@@ -423,6 +423,7 @@ extension ImageViewController: UICollectionViewDataSource, UICollectionViewDeleg
     
 }
 
+@available(iOS 17, *)
 #Preview {
     ImageViewController()
 }

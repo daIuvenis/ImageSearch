@@ -125,6 +125,7 @@ class CustomHeaderView: UICollectionReusableView {
     }
 }
 
+@available(iOS 17, *)
 #Preview {
     CustomHeaderView()
 }
