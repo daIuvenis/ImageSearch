@@ -6,6 +6,7 @@
 //
 
 import TOCropViewController
+import Photos
 
 class CroppViewController: UIViewController {
     
@@ -20,10 +21,32 @@ class CroppViewController: UIViewController {
         view.backgroundColor = .white
         
         setupImageView()
-        setupSelectImageButton()
-        setupCropButton()
-        setupSaveButton()
+        setupButton(for: selectImageButton, with: .selectImage)
+        setupButton(for: cropButton, with: .crop)
+        setupButton(for: saveButton, with: .save)
         setupNavigationStackView()
+    }
+    
+    static func presentIfAuthorized(from parentViewController: UIViewController) {
+        PHPhotoLibrary.requestAuthorization { status in
+            DispatchQueue.main.async {
+                switch status {
+                case .authorized, .limited:
+                    let cropVC = CroppViewController()
+                    cropVC.modalPresentationStyle = .fullScreen
+                    
+                    parentViewController.present(cropVC, animated: true, completion: nil)
+                case .denied, .restricted:
+                    let alert = UIAlertController(title: "Access Denied", message: "Please allow access to the Photo Library to use this feature.", preferredStyle: .alert)
+                    alert.addAction(UIAlertAction(title: "OK", style: .default))
+                    parentViewController.present(alert, animated: true, completion: nil)
+                case .notDetermined:
+                    break
+                @unknown default:
+                    fatalError("Unexpected case for PHPhotoLibrary authorization status.")
+                }
+            }
+        }
     }
     
     @objc func saveButtonTapped() {
@@ -73,56 +96,22 @@ class CroppViewController: UIViewController {
         }
     }
     
-    private func setupCropButton() {
-        cropButton.addTarget(self, action: #selector(cropImage), for: .touchUpInside)
-        cropButton.translatesAutoresizingMaskIntoConstraints = false
+    private func setupButton(for button: UIButton, with type: NavigationButton) {
         
-        var cropButtonConfiguration = UIButton.Configuration.filled()
+        button.addTarget(self, action: type.selector, for: .touchUpInside)
+        button.translatesAutoresizingMaskIntoConstraints = false
         
-        cropButtonConfiguration.image = UIImage(systemName: "square.resize")
-        cropButtonConfiguration.imagePadding = CGFloat(13)
-        cropButtonConfiguration.baseForegroundColor = .black
-        cropButtonConfiguration.baseBackgroundColor = .systemGray5
+        var buttonConfiguration = UIButton.Configuration.filled()
+        buttonConfiguration.image = UIImage(systemName: type.systemImageName)
+        buttonConfiguration.imagePadding = CGFloat(13)
+        buttonConfiguration.baseForegroundColor = .black
+        buttonConfiguration.baseBackgroundColor = .systemGray5
         
-        cropButton.configuration = cropButtonConfiguration
-                
+        button.configuration = buttonConfiguration
         NSLayoutConstraint.activate([
-            cropButton.heightAnchor.constraint(equalToConstant: 40),
-
+            button.heightAnchor.constraint(equalToConstant: 40)
         ])
-    }
-    
-    private func setupSelectImageButton() {
         
-        selectImageButton.addTarget(self, action: #selector(selectImageTapped), for: .touchUpInside)
-        
-        selectImageButton.translatesAutoresizingMaskIntoConstraints = false
-        
-        var selectImageConfiguration = UIButton.Configuration.filled()
-        
-        selectImageConfiguration.image = UIImage(systemName: "photo.artframe")
-        selectImageConfiguration.baseForegroundColor = .black
-        selectImageConfiguration.baseBackgroundColor = .systemGray5
-        
-        
-        selectImageButton.configuration = selectImageConfiguration
-        
-        NSLayoutConstraint.activate([
-            selectImageButton.heightAnchor.constraint(equalToConstant: 40)
-        ])
-    }
-    
-    private func setupSaveButton() {
-        saveButton.addTarget(self, action: #selector(saveButtonTapped), for: .touchUpInside)
-        saveButton.translatesAutoresizingMaskIntoConstraints = false
-        
-        var saveButtonConfiguration = UIButton.Configuration.filled()
-        
-        saveButtonConfiguration.image = UIImage(systemName: "checkmark.circle")
-        saveButtonConfiguration.baseForegroundColor = .black
-        saveButtonConfiguration.baseBackgroundColor = .systemGray5
-        
-        saveButton.configuration = saveButtonConfiguration
     }
     
     private func setupNavigationStackView() {
@@ -141,35 +130,35 @@ class CroppViewController: UIViewController {
         ])
     }
     
+    private func presentAlert(title: String, message: String) {
+        let alertController = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alertController.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alertController, animated: true)
+    }
+    
     @objc private func image(_ image: UIImage, didFinishSavingWithError error: Error?, contextInfo: UnsafeRawPointer) {
-        if let error = error {
-            let saveAllerControl = UIAlertController(title: "Save error", message: error.localizedDescription, preferredStyle: .alert)
-            saveAllerControl.addAction(UIAlertAction(title: "OK", style: .default))
-            present(saveAllerControl, animated: true)
-        } else {
-            let saveAllerControl = UIAlertController(title: "Saved!", message: "Cropped Image was saved to Photos", preferredStyle: .alert)
-            saveAllerControl.addAction(UIAlertAction(title: "OK", style: .default))
-            present(saveAllerControl, animated: true)
-        }
+        let alertTitle = (error == nil) ? "Saved!" : "Save error"
+        let message = (error == nil) ? "Cropped Image was saved to Photos" : error!.localizedDescription
+        
+        presentAlert(title: alertTitle, message: message)
     }
 }
 
+
 extension CroppViewController: UIImagePickerControllerDelegate & UINavigationControllerDelegate {
     
-    @objc private func selectImageTapped() {
+    @objc func selectImageTapped() {
         let imagePicker = UIImagePickerController()
         imagePicker.delegate = self
         imagePicker.sourceType = .photoLibrary
         present(imagePicker, animated: true, completion: nil)
-        
-        if !selectImageBigButton.isHidden {
-            selectImageBigButton.isHidden = true
-        }
     }
     
     func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]) {
         if let image = info[.originalImage] as? UIImage {
             imageView.image = image
+            cropButton.isEnabled = true
+            selectImageBigButton.isHidden = true
         }
         dismiss(animated: true, completion: nil)
     }
@@ -177,9 +166,14 @@ extension CroppViewController: UIImagePickerControllerDelegate & UINavigationCon
 
 extension CroppViewController: TOCropViewControllerDelegate {
     
-    @objc private func cropImage() {
+    @objc func cropImageButtonTapped() {
         guard let image = imageView.image else {
-            print("No image available to crop")
+            let alertTitle = "No Image Selected"
+            let message = "Please select or grant access to your photos before cropping."
+            
+            presentAlert(title: alertTitle, message: message)
+            
+            cropButton.isEnabled = false
             return
         }
         
@@ -196,6 +190,34 @@ extension CroppViewController: TOCropViewControllerDelegate {
     
     func cropViewController(_ cropViewController: TOCropViewController, didFinishCancelled cancelled: Bool) {
         dismiss(animated: true, completion: nil)
+    }
+}
+
+private enum NavigationButton {
+    case crop
+    case selectImage
+    case save
+    
+    var systemImageName: String {
+        switch self {
+        case .crop:
+            return "square.resize"
+        case .selectImage:
+            return "photo.artframe"
+        case .save:
+            return "checkmark.circle"
+        }
+    }
+    
+    var selector: Selector {
+        switch self {
+        case .crop:
+            return #selector(CroppViewController.cropImageButtonTapped)
+        case .selectImage:
+            return #selector(CroppViewController.selectImageTapped)
+        case .save:
+            return #selector(CroppViewController.saveButtonTapped)
+        }
     }
 }
 

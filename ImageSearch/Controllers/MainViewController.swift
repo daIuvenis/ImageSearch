@@ -54,10 +54,7 @@ final class MainViewController: UIViewController {
     }
     
     @objc func goToCroppButtonTapped() {
-        let croppVC = CroppViewController()
-        croppVC.modalPresentationStyle = .fullScreen
-        
-        present(croppVC, animated: true, completion: nil)
+        CroppViewController.presentIfAuthorized(from: self)
     }
     
     
