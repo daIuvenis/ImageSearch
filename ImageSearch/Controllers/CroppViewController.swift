@@ -15,11 +15,13 @@ class CroppViewController: UIViewController {
     private let selectImageButton = UIButton()
     private let saveButton = UIButton()
     private let selectImageBigButton = UIButton()
+    private let backButton = UIButton()
     
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .white
         
+        setupBackButton()
         setupImageView()
         setupButton(for: selectImageButton, with: .selectImage)
         setupButton(for: cropButton, with: .crop)
@@ -50,7 +52,35 @@ class CroppViewController: UIViewController {
     }
     
     @objc func saveButtonTapped() {
-        UIImageWriteToSavedPhotosAlbum(imageView.image!, self, #selector(image(_:didFinishSavingWithError:contextInfo:)), nil)
+        var title: String
+        var message: String
+        if let image = imageView.image {
+            UIImageWriteToSavedPhotosAlbum(image, self, #selector(image(_:didFinishSavingWithError:contextInfo:)), nil)
+            title = "Image saved"
+            message = "Image saved to your photo library."
+        } else {
+            title = "No image selected"
+            message = "Please select an image to save."
+        }
+        presentAlert(title: title, message: message)
+    }
+    
+    @objc func backButtonTapped() {
+        dismiss(animated: true, completion: nil)
+    }
+    
+    private func setupBackButton() {
+        backButton.setImage(UIImage(systemName: "arrow.left"), for: .normal)
+        backButton.tintColor = .systemBlue
+        backButton.addTarget(self, action: #selector(backButtonTapped), for: .touchUpInside)
+        backButton.translatesAutoresizingMaskIntoConstraints = false
+        
+        view.addSubview(backButton)
+        
+        NSLayoutConstraint.activate([
+            backButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+            backButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 16),
+        ])
     }
     
     private func setupImageView() {
@@ -62,8 +92,8 @@ class CroppViewController: UIViewController {
             imageView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             imageView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
             
-            imageView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 16),
-            imageView.heightAnchor.constraint(equalToConstant: view.frame.height * 0.83)
+            imageView.topAnchor.constraint(equalTo: backButton.bottomAnchor, constant: 16),
+            imageView.heightAnchor.constraint(equalToConstant: view.frame.height * 0.78)
         ])
         
         if imageView.image == nil {
