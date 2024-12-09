@@ -12,6 +12,7 @@ final class MainViewController: UIViewController {
     private let searchView = UIView()
     private let searchTextField = UITextField()
     private let searchDropdownButton = UIButton()
+    private let searchButton = UIButton()
     
     private var selectedImageType: ImageType = .all
     
@@ -25,6 +26,7 @@ final class MainViewController: UIViewController {
         setupSearchButton()
         setpupPolicy()
         setupDelegates()
+        setupGoToCroppButton()
 
     }
     
@@ -49,6 +51,10 @@ final class MainViewController: UIViewController {
     
     @objc func dismissKeyboard() {
         view.endEditing(true)
+    }
+    
+    @objc func goToCroppButtonTapped() {
+        CroppViewController.presentIfAuthorized(from: self)
     }
     
     
@@ -176,7 +182,6 @@ final class MainViewController: UIViewController {
     }
     
     private func setupSearchButton() {
-        let searchButton = UIButton()
         searchButton.translatesAutoresizingMaskIntoConstraints = false
         searchButton.addTarget(self, action: #selector (searchButtonTapped), for: .touchUpInside)
         
@@ -233,6 +238,32 @@ final class MainViewController: UIViewController {
     private func setupDelegates() {
         [searchTextField].forEach { $0.delegate = self }
     }
+    
+    private func setupGoToCroppButton() {
+        let goToCroppButton = UIButton()
+        goToCroppButton.addTarget(self, action: #selector(goToCroppButtonTapped), for: .touchUpInside)
+        goToCroppButton.translatesAutoresizingMaskIntoConstraints = false
+        
+        var goToCroppButtonConfiguration = UIButton.Configuration.filled()
+        let font = UIFont(name: "OpenSansRoman-CondensedSemiBold", size: 26)
+        goToCroppButtonConfiguration.attributedTitle = AttributedString("Go to cropper", attributes: AttributeContainer([.font: font as Any]))
+        goToCroppButtonConfiguration.image = UIImage(systemName: "pencil.tip.crop.circle.fill")
+        goToCroppButtonConfiguration.imagePadding = CGFloat(13)
+
+        goToCroppButtonConfiguration.baseBackgroundColor = UIColor(red: 67/255, green: 11/255, blue: 224/255, alpha: 1.0)
+        
+        goToCroppButton.configuration = goToCroppButtonConfiguration
+        
+        view.addSubview(goToCroppButton)
+        
+        NSLayoutConstraint.activate([
+            goToCroppButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant:  16),
+            goToCroppButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            goToCroppButton.topAnchor.constraint(equalTo: searchButton.bottomAnchor, constant: 16),
+            goToCroppButton.heightAnchor.constraint(equalToConstant: 52)
+        ])
+        
+    }
 
 }
 
@@ -269,6 +300,7 @@ enum ImageType: String, CaseIterable {
     }
 }
 
+@available(iOS 17, *)
 #Preview {
     MainViewController()
 }

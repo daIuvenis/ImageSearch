@@ -37,7 +37,7 @@ class ImageLoader: NSObject {
         }
     }
     
-    func saveImageToGallery(
+    func saveImageToGalleryFromURL(
         from url: URL,
         onStart: @escaping () -> Void,
         onFinish: @escaping (Result<Void, Error>) -> Void

@@ -195,6 +195,7 @@ extension SearchUIView: UITextFieldDelegate{
     }
 }
 
+@available(iOS 17, *)
 #Preview {
     SearchUIView()
 }
