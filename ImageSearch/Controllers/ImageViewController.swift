@@ -7,6 +7,7 @@
 
 import UIKit
 import Kingfisher
+import TOCropViewController
 
 class ImageViewController: UIViewController {
     
@@ -18,6 +19,7 @@ class ImageViewController: UIViewController {
     private let mainStackView = UIStackView()
     private let downloadButton = UIButton()
     private let zoomButton = UIButton()
+    private let croppButton = UIButton()
     private let scrollView = UIScrollView()
     private var relatedCollectionView: UICollectionView!
         
@@ -33,6 +35,7 @@ class ImageViewController: UIViewController {
         setupHeader()
         setupImageView()
         setupZoomButton()
+        setupCroppButton()
         setupImageDecription()
         setupRelatedCollectionView()
         setupRelatedImages()
@@ -73,6 +76,12 @@ class ImageViewController: UIViewController {
     @objc func zoomButtonTapped() {
         let newZoomScale = scrollView.zoomScale != 10.0 ? scrollView.zoomScale + 1.0 : scrollView.minimumZoomScale
         scrollView.setZoomScale(newZoomScale, animated: true)
+    }
+    
+    @objc func croppButtonTapped() {
+        let croppImageVC = TOCropViewController(view: searchView, image: imageView.image!)
+        
+        present(croppImageVC!, animated: true, completion: nil)
     }
     
     private func setupHeader() {
@@ -152,6 +161,29 @@ class ImageViewController: UIViewController {
             zoomButton.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor, constant: -16),
             zoomButton.heightAnchor.constraint(equalToConstant: 32),
             zoomButton.widthAnchor.constraint(equalToConstant: 32)
+        ])
+    }
+    
+    private func setupCroppButton() {
+        croppButton.layer.cornerRadius = 3
+        croppButton.addTarget(self, action: #selector(croppButtonTapped), for: .touchUpInside)
+        croppButton.translatesAutoresizingMaskIntoConstraints = false
+        
+        var cropButtonConfiguration = UIButton.Configuration.filled()
+        cropButtonConfiguration.image = UIImage(systemName: "pencil.tip.crop.circle.fill")
+        cropButtonConfiguration.baseBackgroundColor = UIColor(red: 226/255, green: 226/255, blue: 226/255, alpha: 1.0)
+        cropButtonConfiguration.baseForegroundColor = UIColor(red: 67/255, green: 11/255, blue: 224/255, alpha: 1.0)
+        
+        croppButton.configuration = cropButtonConfiguration
+        
+        view.addSubview(croppButton)
+        
+        NSLayoutConstraint.activate([
+            croppButton.trailingAnchor.constraint(equalTo: zoomButton.trailingAnchor),
+            croppButton.bottomAnchor.constraint(equalTo: zoomButton.topAnchor, constant: -16),
+            
+            croppButton.heightAnchor.constraint(equalToConstant: 32),
+            croppButton.widthAnchor.constraint(equalToConstant: 32)
         ])
     }
     
