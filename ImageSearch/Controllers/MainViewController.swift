@@ -45,6 +45,9 @@ final class MainViewController: UIViewController {
         } else {
             searchVC.searchType = .all
         }
+        searchVC.onCloseAll = { [weak self] in
+            self?.dismiss(animated: true)
+        }
         
         present(searchVC, animated: true, completion: nil)
     }
@@ -264,6 +267,8 @@ final class MainViewController: UIViewController {
         ])
         
     }
+    
+    func closeAllModals() { self.dismiss(animated: true) }
 
 }
 

@@ -12,6 +12,7 @@ import TOCropViewController
 class ImageViewController: UIViewController {
     
     var selectedImage: PixabayHit?
+    var onCloseAll: (() -> Void)?
     
     private let searchView = SearchUIView()
     private let imageView = UIImageView()
@@ -400,6 +401,7 @@ extension ImageViewController: SearchUIViewDelegate {
     func goToMainPageButtonTapped() {
         let mainVC = MainViewController()
         mainVC.modalPresentationStyle = .fullScreen
+        onCloseAll?()
         
         present(mainVC, animated: true, completion: nil)
     }
