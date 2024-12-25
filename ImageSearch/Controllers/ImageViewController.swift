@@ -79,9 +79,20 @@ class ImageViewController: UIViewController {
     }
     
     @objc func croppButtonTapped() {
-        let croppImageVC = TOCropViewController(view: searchView, image: imageView.image!)
+        let childVC = TOCropViewController(view: searchView, image: imageView.image!)!
+        addChild(childVC)
         
-        present(croppImageVC!, animated: true, completion: nil)
+        self.view.addSubview(childVC.view)
+        childVC.view.translatesAutoresizingMaskIntoConstraints = false
+        
+        NSLayoutConstraint.activate([
+            childVC.view.topAnchor.constraint(equalTo: self.view.topAnchor),
+            childVC.view.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
+            childVC.view.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
+            childVC.view.bottomAnchor.constraint(equalTo: self.view.bottomAnchor)
+        ])
+        
+        childVC.didMove(toParent: self)
     }
     
     private func setupHeader() {
