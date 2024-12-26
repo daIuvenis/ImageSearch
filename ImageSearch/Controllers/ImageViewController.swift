@@ -9,10 +9,16 @@ import UIKit
 import Kingfisher
 import TOCropViewController
 
+protocol ImageViewControllerDelegate: AnyObject {
+    func imageViewController(_ controller: ImageViewController, didChangeSearchQuery query: String)
+}
+
 class ImageViewController: UIViewController {
     
+    weak var delegate: ImageViewControllerDelegate?
     var selectedImage: PixabayHit?
-    var onCloseAll: (() -> Void)?
+    var pixabayConnector: PixabayConnector!
+    var onCloseAllModals: (() -> Void)?
     
     private let searchView = SearchUIView()
     private let imageView = UIImageView()
@@ -23,8 +29,7 @@ class ImageViewController: UIViewController {
     private let croppButton = UIButton()
     private let scrollView = UIScrollView()
     private var relatedCollectionView: UICollectionView!
-        
-    private let pixabayConnector = PixabayConnector()
+    
     private let imageLoader = ImageLoader()
     
     private var relatedHits: [PixabayHit] = []
@@ -399,11 +404,7 @@ class ImageViewController: UIViewController {
 
 extension ImageViewController: SearchUIViewDelegate {
     func goToMainPageButtonTapped() {
-        let mainVC = MainViewController()
-        mainVC.modalPresentationStyle = .fullScreen
-        onCloseAll?()
-        
-        present(mainVC, animated: true, completion: nil)
+        onCloseAllModals?()
     }
     
     func filterButtonTapped() {
@@ -411,11 +412,8 @@ extension ImageViewController: SearchUIViewDelegate {
     }
     
     func searchQueryDidChange(_ query: String) {
-        let searchVC = SearchViewController()
-        searchVC.modalPresentationStyle = .fullScreen
-        searchVC.searchQuery = query
-        
-        present(searchVC, animated: true, completion: nil)
+        delegate?.imageViewController(self, didChangeSearchQuery: query)
+        dismiss(animated: true)
     }
 }
 

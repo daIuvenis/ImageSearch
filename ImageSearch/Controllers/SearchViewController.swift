@@ -12,7 +12,7 @@ class SearchViewController: UIViewController {
     
     var searchQuery: String?
     var searchType: ImageType?
-    var onCloseAll: (() -> Void)?
+    var onCloseAllModals: (() -> Void)?
     
     private let searchView = SearchUIView()
     private let photoCounterLabel = UILabel()
@@ -170,8 +170,10 @@ extension SearchViewController: UICollectionViewDataSource, UICollectionViewDele
         
         let imageVC = ImageViewController()
         imageVC.selectedImage = selectedImage
+        imageVC.delegate = self
+        imageVC.pixabayConnector = self.pixabayConnector
         imageVC.modalPresentationStyle = .fullScreen
-        imageVC.onCloseAll = self.onCloseAll
+        imageVC.onCloseAllModals = self.onCloseAllModals
         
         present(imageVC, animated: true)
     }
@@ -204,7 +206,7 @@ extension SearchViewController: UICollectionViewDataSource, UICollectionViewDele
 
 extension SearchViewController: SearchUIViewDelegate {
     func goToMainPageButtonTapped() {
-        onCloseAll?()
+        onCloseAllModals?()
     }
     
     func filterButtonTapped() {
@@ -223,6 +225,14 @@ extension SearchViewController: CustomHeaderViewDelegate {
     func didSelectTag(_ tag: String) {
         Task {
             await updateImageResultsIfNeeded(for: tag, reset: true)
+        }
+    }
+}
+
+extension SearchViewController: ImageViewControllerDelegate {
+    func imageViewController(_ controller: ImageViewController, didChangeSearchQuery query: String) {
+        Task {
+            await updateImageResultsIfNeeded(for: query, reset: true)
         }
     }
 }
