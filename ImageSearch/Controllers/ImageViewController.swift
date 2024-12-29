@@ -7,10 +7,18 @@
 
 import UIKit
 import Kingfisher
+import TOCropViewController
+
+protocol ImageViewControllerDelegate: AnyObject {
+    func imageViewController(_ controller: ImageViewController, didChangeSearchQuery query: String)
+}
 
 class ImageViewController: UIViewController {
     
+    weak var delegate: ImageViewControllerDelegate?
     var selectedImage: PixabayHit?
+    var pixabayConnector: PixabayConnector!
+    var onCloseAllModals: (() -> Void)?
     
     private let searchView = SearchUIView()
     private let imageView = UIImageView()
@@ -18,10 +26,10 @@ class ImageViewController: UIViewController {
     private let mainStackView = UIStackView()
     private let downloadButton = UIButton()
     private let zoomButton = UIButton()
+    private let croppButton = UIButton()
     private let scrollView = UIScrollView()
     private var relatedCollectionView: UICollectionView!
-        
-    private let pixabayConnector = PixabayConnector()
+    
     private let imageLoader = ImageLoader()
     
     private var relatedHits: [PixabayHit] = []
@@ -33,6 +41,7 @@ class ImageViewController: UIViewController {
         setupHeader()
         setupImageView()
         setupZoomButton()
+        setupCroppButton()
         setupImageDecription()
         setupRelatedCollectionView()
         setupRelatedImages()
@@ -73,6 +82,23 @@ class ImageViewController: UIViewController {
     @objc func zoomButtonTapped() {
         let newZoomScale = scrollView.zoomScale != 10.0 ? scrollView.zoomScale + 1.0 : scrollView.minimumZoomScale
         scrollView.setZoomScale(newZoomScale, animated: true)
+    }
+    
+    @objc func croppButtonTapped() {
+        let childVC = TOCropViewController(view: searchView, image: imageView.image!)!
+        addChild(childVC)
+        
+        self.view.addSubview(childVC.view)
+        childVC.view.translatesAutoresizingMaskIntoConstraints = false
+        
+        NSLayoutConstraint.activate([
+            childVC.view.topAnchor.constraint(equalTo: self.view.topAnchor),
+            childVC.view.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
+            childVC.view.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
+            childVC.view.bottomAnchor.constraint(equalTo: self.view.bottomAnchor)
+        ])
+        
+        childVC.didMove(toParent: self)
     }
     
     private func setupHeader() {
@@ -152,6 +178,29 @@ class ImageViewController: UIViewController {
             zoomButton.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor, constant: -16),
             zoomButton.heightAnchor.constraint(equalToConstant: 32),
             zoomButton.widthAnchor.constraint(equalToConstant: 32)
+        ])
+    }
+    
+    private func setupCroppButton() {
+        croppButton.layer.cornerRadius = 3
+        croppButton.addTarget(self, action: #selector(croppButtonTapped), for: .touchUpInside)
+        croppButton.translatesAutoresizingMaskIntoConstraints = false
+        
+        var cropButtonConfiguration = UIButton.Configuration.filled()
+        cropButtonConfiguration.image = UIImage(systemName: "pencil.tip.crop.circle.fill")
+        cropButtonConfiguration.baseBackgroundColor = UIColor(red: 226/255, green: 226/255, blue: 226/255, alpha: 1.0)
+        cropButtonConfiguration.baseForegroundColor = UIColor(red: 67/255, green: 11/255, blue: 224/255, alpha: 1.0)
+        
+        croppButton.configuration = cropButtonConfiguration
+        
+        view.addSubview(croppButton)
+        
+        NSLayoutConstraint.activate([
+            croppButton.trailingAnchor.constraint(equalTo: zoomButton.trailingAnchor),
+            croppButton.bottomAnchor.constraint(equalTo: zoomButton.topAnchor, constant: -16),
+            
+            croppButton.heightAnchor.constraint(equalToConstant: 32),
+            croppButton.widthAnchor.constraint(equalToConstant: 32)
         ])
     }
     
@@ -355,10 +404,7 @@ class ImageViewController: UIViewController {
 
 extension ImageViewController: SearchUIViewDelegate {
     func goToMainPageButtonTapped() {
-        let mainVC = MainViewController()
-        mainVC.modalPresentationStyle = .fullScreen
-        
-        present(mainVC, animated: true, completion: nil)
+        onCloseAllModals?()
     }
     
     func filterButtonTapped() {
@@ -366,11 +412,8 @@ extension ImageViewController: SearchUIViewDelegate {
     }
     
     func searchQueryDidChange(_ query: String) {
-        let searchVC = SearchViewController()
-        searchVC.modalPresentationStyle = .fullScreen
-        searchVC.searchQuery = query
-        
-        present(searchVC, animated: true, completion: nil)
+        delegate?.imageViewController(self, didChangeSearchQuery: query)
+        dismiss(animated: true)
     }
 }
 

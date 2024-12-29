@@ -7,9 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		9E957BBA2D01C9DD00F86B26 /* CropViewController in Frameworks */ = {isa = PBXBuildFile; productRef = 9E957BB92D01C9DD00F86B26 /* CropViewController */; };
-		9E957BBC2D01C9DD00F86B26 /* TOCropViewController in Frameworks */ = {isa = PBXBuildFile; productRef = 9E957BBB2D01C9DD00F86B26 /* TOCropViewController */; };
-		9EAD7C232CFA4CFA00658EB5 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 9EAD7C222CFA4CFA00658EB5 /* Kingfisher */; };
+		9E78FA9B2D1C1DFD008B391D /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 9E78FA9A2D1C1DFD008B391D /* Kingfisher */; };
+		9E78FAA32D1C2D15008B391D /* CropViewController in Frameworks */ = {isa = PBXBuildFile; productRef = 9E78FAA22D1C2D15008B391D /* CropViewController */; };
+		9E78FAA52D1C2D15008B391D /* TOCropViewController in Frameworks */ = {isa = PBXBuildFile; productRef = 9E78FAA42D1C2D15008B391D /* TOCropViewController */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -71,9 +71,9 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				9EAD7C232CFA4CFA00658EB5 /* Kingfisher in Frameworks */,
-				9E957BBC2D01C9DD00F86B26 /* TOCropViewController in Frameworks */,
-				9E957BBA2D01C9DD00F86B26 /* CropViewController in Frameworks */,
+				9E78FA9B2D1C1DFD008B391D /* Kingfisher in Frameworks */,
+				9E78FAA52D1C2D15008B391D /* TOCropViewController in Frameworks */,
+				9E78FAA32D1C2D15008B391D /* CropViewController in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -94,12 +94,20 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		9E78FA9C2D1C2029008B391D /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		9EBC3B722CF33A1000F36A7E = {
 			isa = PBXGroup;
 			children = (
 				9EBC3B7D2CF33A1000F36A7E /* ImageSearch */,
 				9EBC3B942CF33A1200F36A7E /* ImageSearchTests */,
 				9EBC3B9E2CF33A1200F36A7E /* ImageSearchUITests */,
+				9E78FA9C2D1C2029008B391D /* Frameworks */,
 				9EBC3B7C2CF33A1000F36A7E /* Products */,
 			);
 			sourceTree = "<group>";
@@ -134,9 +142,9 @@
 			);
 			name = ImageSearch;
 			packageProductDependencies = (
-				9EAD7C222CFA4CFA00658EB5 /* Kingfisher */,
-				9E957BB92D01C9DD00F86B26 /* CropViewController */,
-				9E957BBB2D01C9DD00F86B26 /* TOCropViewController */,
+				9E78FA9A2D1C1DFD008B391D /* Kingfisher */,
+				9E78FAA22D1C2D15008B391D /* CropViewController */,
+				9E78FAA42D1C2D15008B391D /* TOCropViewController */,
 			);
 			productName = ImageSearch;
 			productReference = 9EBC3B7B2CF33A1000F36A7E /* ImageSearch.app */;
@@ -221,8 +229,8 @@
 			mainGroup = 9EBC3B722CF33A1000F36A7E;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				9EAD7C212CFA4C0B00658EB5 /* XCRemoteSwiftPackageReference "Kingfisher" */,
-				9E957BB82D01C9DD00F86B26 /* XCRemoteSwiftPackageReference "TOCropViewController" */,
+				9E78FA992D1C1DFD008B391D /* XCRemoteSwiftPackageReference "Kingfisher" */,
+				9E78FAA12D1C2D15008B391D /* XCRemoteSwiftPackageReference "TOCropViewController" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 9EBC3B7C2CF33A1000F36A7E /* Products */;
@@ -419,6 +427,7 @@
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OBJC_BRIDGING_HEADER = "";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Debug;
@@ -475,6 +484,7 @@
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OBJC_BRIDGING_HEADER = "";
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
@@ -589,39 +599,39 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		9E957BB82D01C9DD00F86B26 /* XCRemoteSwiftPackageReference "TOCropViewController" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/TimOliver/TOCropViewController/";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 2.7.4;
-			};
-		};
-		9EAD7C212CFA4C0B00658EB5 /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
+		9E78FA992D1C1DFD008B391D /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/onevcat/Kingfisher";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 8.1.1;
+				minimumVersion = 8.1.3;
+			};
+		};
+		9E78FAA12D1C2D15008B391D /* XCRemoteSwiftPackageReference "TOCropViewController" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/daIuvenis/TOCropViewController";
+			requirement = {
+				branch = main;
+				kind = branch;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		9E957BB92D01C9DD00F86B26 /* CropViewController */ = {
+		9E78FA9A2D1C1DFD008B391D /* Kingfisher */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 9E957BB82D01C9DD00F86B26 /* XCRemoteSwiftPackageReference "TOCropViewController" */;
+			package = 9E78FA992D1C1DFD008B391D /* XCRemoteSwiftPackageReference "Kingfisher" */;
+			productName = Kingfisher;
+		};
+		9E78FAA22D1C2D15008B391D /* CropViewController */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9E78FAA12D1C2D15008B391D /* XCRemoteSwiftPackageReference "TOCropViewController" */;
 			productName = CropViewController;
 		};
-		9E957BBB2D01C9DD00F86B26 /* TOCropViewController */ = {
+		9E78FAA42D1C2D15008B391D /* TOCropViewController */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 9E957BB82D01C9DD00F86B26 /* XCRemoteSwiftPackageReference "TOCropViewController" */;
+			package = 9E78FAA12D1C2D15008B391D /* XCRemoteSwiftPackageReference "TOCropViewController" */;
 			productName = TOCropViewController;
-		};
-		9EAD7C222CFA4CFA00658EB5 /* Kingfisher */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 9EAD7C212CFA4C0B00658EB5 /* XCRemoteSwiftPackageReference "Kingfisher" */;
-			productName = Kingfisher;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
